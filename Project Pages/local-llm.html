@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A local-first retrieval-augmented generation application by Daksh Mehta.">
+<title>Local LLM – Private RAG | Daksh Mehta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/style.css" onerror="this.onerror=null;this.href='https://mehtadak.github.io/CSS/style.css'">
+<style>
+/* Only styles for the new technical illustrations. */
+.pipeline {padding:1.25rem;display:grid;gap:.65rem;text-align:center;font-size:12px;}
+.pipeline .node {border:1px solid var(--border-color);background:var(--bg-color);padding:.8rem;overflow-wrap:anywhere;}
+.pipeline .node strong {display:block;font-size:13px;}
+.pipeline .node small {color:var(--text-secondary);font-size:11px;}
+.pipeline .arrow {color:var(--text-secondary);line-height:1;}
+.pipeline .split {display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+.pipeline .note {color:var(--text-secondary);font-size:11px;}
+.content-section .caption {font-size:12px;color:var(--text-secondary);margin:0;}
+.project-links {display:flex;flex-wrap:wrap;gap:1rem;}
+.project-links a {text-decoration:underline;text-underline-offset:3px;}
+@media(max-width:420px){.pipeline .split{grid-template-columns:1fr;}}
+</style>
+</head>
+<body><div class="wrapper">
+<a class="back-link" href="../index.html">&larr; Back to Portfolio</a>
+<header>
+<div class="header-meta">
+<h1>Local LLM – Private RAG</h1>
+<p>Personal Project | 2026</p>
+<p>AI Engineering / Full-Stack Development</p>
+<div class="meta-tags"><span>Python</span><span>FastAPI</span><span>Ollama</span><span>PostgreSQL</span><span>pgvector</span><span>Docker</span><span>JavaScript</span></div>
+</div>
+<div class="header-bio"><span class="section-label">Project Overview</span>
+<p>I developed a local-first AI application that enables users to query their own documents with open-source language models, without relying on a hosted inference service when using local models.</p>
+<p>The system combines semantic document retrieval, configurable model inference and a browser-based interface to provide answers accompanied by relevant source passages.</p>
+<a href="https://github.com/mehtadak/local-custom-llm" target="_blank" rel="noopener noreferrer">View GitHub Repository ↗</a>
+</div></header>
+<main class="content-section">
+<span class="section-label">Technical Implementation</span>
+<section class="flex-section">
+<div class="text-content"><h2>Document Ingestion &amp; Vector Search</h2>
+<p>I built a document processing pipeline for PDF, Markdown and plain-text files. The backend extracts text, splits it into overlapping passages and generates embeddings through Ollama.</p>
+<ul><li>Supports files up to 20 MB.</li><li>Uses 1,000-character chunks with 200-character overlap.</li><li>Generates 768-dimensional embeddings using nomic-embed-text.</li><li>Stores passages and embeddings transactionally in PostgreSQL with pgvector.</li></ul>
+</div><div class="image-gallery"><figure class="image-container"><div class="pipeline"><div class="node"><strong>Document Upload</strong><small>PDF / MD / TXT</small></div><div class="arrow">↓</div><div class="node"><strong>Extract &amp; Chunk</strong><small>1,000 chars / 200 overlap</small></div><div class="arrow">↓</div><div class="node"><strong>Ollama Embeddings</strong><small>768 dimensions · batched</small></div><div class="arrow">↓</div><div class="node"><strong>PostgreSQL + pgvector</strong><small>Text, metadata and vectors</small></div></div><figcaption class="caption">Document ingestion and indexing pipeline.</figcaption></figure></div>
+</section>
+<section class="flex-section reverse">
+<div class="image-gallery"><figure class="image-container"><div class="pipeline"><div class="node"><strong>User Question</strong></div><div class="arrow">↓</div><div class="node"><strong>Query Embedding</strong></div><div class="arrow">↓</div><div class="node"><strong>HNSW / Cosine Search</strong><small>Top 5 · distance ≤ 0.58</small></div><div class="arrow">↓</div><div class="split"><div class="node"><strong>Relevant</strong><small>Context + model</small></div><div class="node"><strong>No Match</strong><small>Return without inference</small></div></div><div class="arrow">↓</div><div class="node"><strong>Answer + Sources</strong><small>When retrieval succeeds</small></div></div><figcaption class="caption">Retrieval and relevance gating; threshold is configurable.</figcaption></figure></div>
+<div class="text-content"><h2>Retrieval-Augmented Generation</h2><p>Rather than changing model weights, I use retrieved document context to ground each response. A question is embedded and matched against indexed passages using cosine distance and an HNSW index.</p><p>The five nearest passages are filtered by a configurable distance threshold. If no passage qualifies, the application returns an insufficient-context response without invoking the language model. Otherwise, the retrieved text and recent conversation are sent to the active model.</p><p>Source passages and similarity scores are displayed alongside the generated answer, making its supporting evidence easier to inspect.</p></div>
+</section>
+<section class="flex-section"><div class="text-content"><h2>Hardware-Aware Model Management</h2><p>I integrated Ollama's HTTP API to manage model downloads, activation and removal directly from the web interface. The application estimates model suitability by comparing model sizes against available system memory and detected NVIDIA GPU memory.</p><p>Users can change their active model without restarting the backend. Local models are distinguished from optional cloud models, which require explicit selection.</p></div><div class="image-gallery"><figure class="image-container"><div class="pipeline"><div class="split"><div class="node"><strong>System RAM</strong></div><div class="node"><strong>NVIDIA VRAM</strong></div></div><div class="arrow">↓</div><div class="node"><strong>Model Catalog</strong><small>Estimated hardware suitability</small></div><div class="arrow">↓</div><div class="node"><strong>Ollama API</strong><small>Install / activate / remove</small></div><div class="arrow">↓</div><div class="node"><strong>Active Model</strong><small>Persistent selection</small></div></div><figcaption class="caption">Hardware-aware model selection and lifecycle management.</figcaption></figure></div></section>
+<section class="flex-section reverse"><div class="image-gallery"><figure class="image-container"><div class="pipeline"><div class="node"><strong>Browser Interface</strong><small>Documents / Models / Ask</small></div><div class="arrow">↕</div><div class="node"><strong>FastAPI</strong><small>REST endpoints + SSE</small></div><div class="arrow">↕</div><div class="split"><div class="node"><strong>PostgreSQL</strong><small>Docker / pgvector</small></div><div class="node"><strong>Ollama</strong><small>Embeddings / inference</small></div></div><div class="note">Local services bound to loopback in the default setup.</div></div><figcaption class="caption">Application architecture and service boundaries.</figcaption></figure></div><div class="text-content"><h2>Backend Architecture &amp; Real-Time Streaming</h2><p>The FastAPI backend separates ingestion, retrieval, response generation and model management into dedicated modules. PostgreSQL maintains document passages, application settings and conversation history.</p><p>Server-Sent Events stream generated text and model installation progress to a lightweight HTML, CSS and JavaScript frontend. Docker Compose manages the vector database, while a Python startup script coordinates initialization.</p></div></section>
+<section><h2>Privacy, Reliability &amp; Limitations</h2><p>Local models keep document processing and inference on the user's machine. The default deployment is intended for single-user access through localhost; it does not include authentication. Optional cloud models may send context to a remote service.</p><p>The project was tested on Windows with an RTX 3070 laptop GPU (8 GB VRAM) and 15 GB RAM. Hardware ratings are estimates, OCR is not implemented, and the retrieval cutoff was calibrated using a small document set. Source grounding reduces unsupported responses but does not guarantee accuracy.</p><div class="project-links"><a href="https://github.com/mehtadak/local-custom-llm" target="_blank" rel="noopener noreferrer">Source Code &amp; Setup Instructions ↗</a></div></section>
+</main>
+<footer><div>Daksh Mehta · 2026</div><div class="footer-links"><a href="https://github.com/mehtadak">GitHub ↗</a><a href="https://www.linkedin.com/in/mehtadak/">LinkedIn ↗</a><a href="../resume.pdf">Resume ↗</a></div></footer>
+</div></body></html>
